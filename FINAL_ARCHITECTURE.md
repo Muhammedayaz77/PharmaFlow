@@ -1,6 +1,6 @@
 # PharmaFlow — Final Architecture
 
-This document is the locked workflow for **PharmaFlow**, the pharma wholesale management product under **Hind HealthCare** of **Hind Tech Group (HTG)**.
+This document is the locked workflow for **PharmaFlow**, the pharma wholesale management product under **Hind Tech Group (HTG)**.
 
 ## HTG business hierarchy
 
@@ -49,7 +49,7 @@ The same shop Home can be opened publicly without login. Login is required for p
 
 A single PharmaFlow application serves multiple shops. The final public tenant URL hierarchy is:
 
-`Hind Tech Group → Hind HealthCare → PharmaFlow → Customer/Tenant`
+`Hind Tech Group → PharmaFlow → Customer/Tenant`
 
 Tenant URL:
 
@@ -113,13 +113,13 @@ For local development:
 
 `Browser → FastAPI/Python → SQLite → 13 application tables`
 
-GitHub Pages remains a static frontend/prototype only; it is not the production database/backend. Live deployment branding is **PharmaFlow by Hind HealthCare**.
+GitHub Pages remains a static frontend/prototype only; it is not the production database/backend. Live deployment branding is **PharmaFlow by Hind Tech Group**.
 
 ### Product and URL hierarchy
 
-`Hind Tech Group → Hind HealthCare → PharmaFlow → Customer/Tenant`
+`Hind Tech Group → PharmaFlow → Customer/Tenant`
 
-`PharmaFlow` is intentionally present in the URL so future Hind HealthCare products can have their own URL namespace without mixing customer routes. The live deployment must run the FastAPI backend on hosting and connect it to the hosting MySQL database. A real payment gateway/webhook must be connected before treating a payment as independently verified in production.
+`PharmaFlow` is intentionally present in the URL so future other HTG products can have their own URL namespace without mixing customer routes. The live deployment must run the FastAPI backend on hosting and connect it to the hosting MySQL database. A real payment gateway/webhook must be connected before treating a payment as independently verified in production.
 
 ### Production configuration
 
