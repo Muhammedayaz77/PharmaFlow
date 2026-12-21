@@ -1,6 +1,6 @@
-# PharmaFlow — by Hind HealthCare
+# PharmaFlow — by Hind Tech Group
 
-PharmaFlow is the multi-tenant pharma wholesale management platform under Hind HealthCare / Hind Tech Group.
+PharmaFlow is the multi-tenant pharma wholesale management platform under Hind Tech Group.
 
 ## Deployment target
 
@@ -9,7 +9,7 @@ Production hosting:
 - cPanel / CloudLinux Passenger
 - FastAPI + Python
 - MySQL
-- Live host: `hindhealthcare.hindtechgroup.co.in`
+- Live host: `pharmaflow.hindtechgroup.co.in`
 
 The repository also supports local development with SQLite.
 
@@ -18,7 +18,7 @@ The repository also supports local development with SQLite.
 ```
 Browser
   ↓
-hindhealthcare.hindtechgroup.co.in
+pharmaflow.hindtechgroup.co.in
   ↓
 cPanel Passenger
   ↓
@@ -63,18 +63,18 @@ Local:
 
 ```
 DATABASE_URL=sqlite:///./hind_pharma.db
-HIND_PHARMA_ENV=development
-HIND_PHARMA_SEED_DEMO_DATA=true
-HIND_PHARMA_AUTH_SECRET=<local-secret>
+PHARMAFLOW_ENV=development
+PHARMAFLOW_SEED_DEMO_DATA=true
+PHARMAFLOW_AUTH_SECRET=<local-secret>
 ```
 
 Production:
 
 ```
 DATABASE_URL=mysql+pymysql://<user>:<password>@<mysql-host>:3306/<database>
-HIND_PHARMA_ENV=production
-HIND_PHARMA_SEED_DEMO_DATA=false
-HIND_PHARMA_AUTH_SECRET=<long-random-secret>
+PHARMAFLOW_ENV=production
+PHARMAFLOW_SEED_DEMO_DATA=false
+PHARMAFLOW_AUTH_SECRET=<long-random-secret>
 ```
 
 Never commit the production MySQL password or auth secret.
@@ -91,7 +91,7 @@ Expected response includes:
 {
   "status": "ok",
   "product": "PharmaFlow",
-  "brand": "Hind HealthCare"
+  "brand": "Hind Tech Group"
 }
 ```
 
