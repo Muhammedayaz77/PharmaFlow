@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB_DIR = ROOT / "web"
@@ -87,6 +88,19 @@ class PharmaFlowDateRegressionTests(unittest.TestCase):
         result = main.health()
         self.assertEqual(result["product"], "PharmaFlow")
         self.assertEqual(result["brand"], "Hind Tech Group")
+
+    def test_production_refuses_sqlite_database(self):
+        with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production", "PHARMAFLOW_SEED_DEMO_DATA": "false"}):
+            with self.assertRaisesRegex(RuntimeError, "Production requires MySQL"):
+                main.initialize_database()
+
+    def test_production_requires_strong_auth_secret(self):
+        from Helper import auth
+        with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "at least 32 characters"):
+                auth._secret()
+        with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production", "PHARMAFLOW_AUTH_SECRET": "a" * 40}, clear=True):
+            self.assertEqual(auth._secret(), b"a" * 40)
 
 
 if __name__ == "__main__":
