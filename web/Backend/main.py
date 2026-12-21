@@ -178,6 +178,7 @@ def subscription_warning(principal=Depends(_principal)):
     if principal['role'] == 'super_admin':
         return {'show': False, 'days_remaining': None}
     admin_id = _admin_id(principal)
+    _check_subscription(admin_id)
     with get_connection() as db:
         row = db.execute('SELECT subscription_expiry FROM admins WHERE id=?', (admin_id,)).fetchone()
     expiry = _as_date(row['subscription_expiry'])
@@ -423,6 +424,7 @@ def record_call_click(medical_id: int, principal=Depends(_principal)):
 def update_call_status(medical_id: int, item: CallingStatusInput, principal=Depends(_principal)):
     _require(principal, 'employee')
     admin_id = _admin_id(principal); employee_id = principal['id']; today = date.today().isoformat()
+    _check_subscription(admin_id)
     if item.is_pick is None:
         raise HTTPException(400, 'Select Picked or Not Picked')
     with get_connection() as db:
