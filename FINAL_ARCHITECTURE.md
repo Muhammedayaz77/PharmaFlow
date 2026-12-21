@@ -107,6 +107,8 @@ Operational tenant tables remain separate (`admins`, `users`, `medicals`, `produ
 
 ## Deployment architecture
 
+Production application URL: `https://pharmaflow.hindtechgroup.co.in`
+
 `Browser → FastAPI/Python → MySQL → 13 application tables`
 
 For local development:
