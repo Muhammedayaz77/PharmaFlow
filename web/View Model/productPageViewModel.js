@@ -12,7 +12,7 @@ const UNITS = ['PIECE', 'BOX', 'CASE', 'STRIP', 'PACK', 'BOTTLE', 'TUBE', 'VIAL'
 const RENDER_BATCH_SIZE = 60;
 const SEARCH_DEBOUNCE_MS = 180;
 
-const dataSource = new LocalFirstProductDataSource('../data/products.json');
+const dataSource = new LocalFirstProductDataSource();
 const viewModel = new ProductViewModel(dataSource);
 let filtered = [];
 let renderedCount = 0;
