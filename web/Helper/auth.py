@@ -9,7 +9,14 @@ TOKEN_TTL_SECONDS = 60 * 60 * 12
 
 
 def _secret() -> bytes:
-    secret = os.getenv('HIND_PHARMA_AUTH_SECRET', 'change-this-secret-before-production')
+    secret = os.getenv('PHARMAFLOW_AUTH_SECRET') or os.getenv('HIND_PHARMA_AUTH_SECRET')
+    environment = (os.getenv('PHARMAFLOW_ENV') or os.getenv('HIND_PHARMA_ENV') or 'development').strip().lower()
+    if not secret:
+        if environment == 'production':
+            raise RuntimeError('PHARMAFLOW_AUTH_SECRET must be configured in production.')
+        secret = 'local-development-only-change-before-production'
+    if environment == 'production' and secret in {'change-this-secret-before-production', 'local-development-only-change-before-production'}:
+        raise RuntimeError('A strong PHARMAFLOW_AUTH_SECRET is required in production.')
     return secret.encode('utf-8')
 
 
