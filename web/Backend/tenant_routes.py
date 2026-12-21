@@ -1,6 +1,7 @@
 from datetime import date
+import secrets
 from fastapi import Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 try:
     from .database import get_connection
     from .main import _principal, _require
@@ -29,7 +30,7 @@ class ShopApplicationInput(BaseModel):
 class PaymentConfirmation(BaseModel):
     transaction_id: str
     payment_method: str | None = None
-    amount: float
+    amount: float = Field(gt=0)
 
 def register(app):
     @app.post('/api/super-admin/shop-applications')
@@ -61,12 +62,18 @@ def register(app):
             application=db.execute('SELECT * FROM superAdminApplications WHERE id=?',(application_id,)).fetchone()
             if not application: raise HTTPException(404,'Application not found')
             if application['application_status']=='active': return {'status':'already_active','tenant_id':application['tenant_id']}
+            if application['application_status'] != 'pending_payment': raise HTTPException(409,'Application is not awaiting payment.')
             tenant=db.execute('SELECT * FROM superAdminTenants WHERE id=?',(application['tenant_id'],)).fetchone()
+            if not tenant: raise HTTPException(409,'Application tenant is unavailable.')
             payment=db.execute('SELECT * FROM superAdminPayments WHERE application_id=? ORDER BY id DESC LIMIT 1',(application_id,)).fetchone()
+            if not payment: raise HTTPException(409,'Payment record is unavailable.')
+            duplicate=db.execute('SELECT 1 FROM superAdminPayments WHERE transaction_id=? AND id<>?',(item.transaction_id.strip(),payment['id'])).fetchone()
+            if duplicate: raise HTTPException(409,'This transaction reference has already been used.')
+            temporary_password=secrets.token_urlsafe(12)
             db.execute('UPDATE superAdminPayments SET amount=?,payment_status=?,transaction_id=?,payment_method=?,paid_at=CURRENT_TIMESTAMP WHERE id=?',(item.amount,'paid',item.transaction_id.strip(),item.payment_method,payment['id']))
-            cursor=db.execute('''INSERT INTO admins(username,password_hash,name,business_name,phone,email,address,tenant_id,subscription_plan,subscription_start,subscription_expiry) VALUES(?,?,?,?,?,?,?,?,?,?,?)''',(application['admin_username'],hash_password(f"{application['admin_username']}@123"),application['admin_name'],tenant['business_name'],tenant['phone'],tenant['email'],tenant['address'],tenant['id'],'YEARLY',today.isoformat(),expiry.isoformat()))
+            cursor=db.execute('''INSERT INTO admins(username,password_hash,name,business_name,phone,email,address,tenant_id,subscription_plan,subscription_start,subscription_expiry) VALUES(?,?,?,?,?,?,?,?,?,?,?)''',(application['admin_username'],hash_password(temporary_password),application['admin_name'],tenant['business_name'],tenant['phone'],tenant['email'],tenant['address'],tenant['id'],'YEARLY',today.isoformat(),expiry.isoformat()))
             admin_id=cursor.lastrowid
             db.execute('UPDATE superAdminTenants SET is_active=1,updated_at=CURRENT_TIMESTAMP WHERE id=?',(tenant['id'],))
             db.execute('UPDATE superAdminApplications SET application_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',('active',application_id))
             db.execute('INSERT INTO superAdminActivityLogs(action,tenant_id,application_id,details) VALUES(?,?,?,?)',('PAYMENT_CONFIRMED_AND_ADMIN_GENERATED',tenant['id'],application_id,f'admin_id={admin_id}'))
-        return {'status':'active','admin_id':admin_id,'username':application['admin_username'],'initial_password':f"{application['admin_username']}@123",'shop_url':f'/pharmaflow/{tenant["slug"]}'}
+        return {'status':'active','admin_id':admin_id,'username':application['admin_username'],'initial_password':temporary_password,'shop_url':f'/pharmaflow/{tenant["slug"]}'}
