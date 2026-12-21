@@ -84,6 +84,11 @@ class PharmaFlowDateRegressionTests(unittest.TestCase):
         self.assertEqual(result["role"], "employee")
         self.assertTrue(result["token"])
 
+    def test_private_backend_folders_are_not_publicly_mounted(self):
+        mounted_paths = {getattr(route, "path", None) for route in main.app.routes}
+        self.assertNotIn("/Helper", mounted_paths)
+        self.assertNotIn("/data", mounted_paths)
+
     def test_health_reports_final_platform_brand(self):
         result = main.health()
         self.assertEqual(result["product"], "PharmaFlow")
