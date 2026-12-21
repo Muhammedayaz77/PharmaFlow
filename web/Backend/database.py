@@ -326,6 +326,9 @@ def _migrate_existing_data_sqlite(connection):
 
 
 def initialize_database():
+    environment = (os.getenv("PHARMAFLOW_ENV") or os.getenv("HIND_PHARMA_ENV") or "development").strip().lower()
+    if environment == "production" and DB_ENGINE != "mysql":
+        raise RuntimeError("Production requires MySQL. Configure DATABASE_URL with the MySQL connection string.")
     with get_connection() as connection:
         _create_schema(connection)
         if DB_ENGINE == "sqlite":
