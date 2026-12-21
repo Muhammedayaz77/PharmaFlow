@@ -1,12 +1,17 @@
 """Production-dialect smoke tests, executed against a disposable MySQL service in CI."""
 from datetime import date, timedelta
 import os
+import secrets
 from pathlib import Path
 import sys
 import unittest
 
 if not os.getenv("DATABASE_URL", "").lower().startswith(("mysql://", "mysql+pymysql://")):
     raise unittest.SkipTest("MySQL integration tests require a MySQL DATABASE_URL.")
+
+os.environ.setdefault("PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_USERNAME", "ci_super_admin")
+os.environ.setdefault("PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_PASSWORD", secrets.token_urlsafe(24))
+os.environ.setdefault("PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_NAME", "CI Super Admin")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "web"))
@@ -23,6 +28,8 @@ class PharmaFlowMySQLSmokeTests(unittest.TestCase):
         self.assertEqual(health["status"], "ok")
         self.assertEqual(health["database"], "mysql")
         self.assertEqual(health["database_status"], "connected")
+        super_admin = main.login(main.LoginInput(username="ci_super_admin", password=os.environ["PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_PASSWORD"]))
+        self.assertEqual(super_admin["role"], "super_admin")
 
     def test_mysql_date_values_work_for_employee_login_and_subscription(self):
         expiry = date.today() + timedelta(days=10)
