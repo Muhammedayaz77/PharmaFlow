@@ -574,7 +574,7 @@ if FRONTEND_INDEX.exists():
         return FileResponse(FRONTEND_INDEX)
 
 # Serve only the browser-facing web folders. Backend source/database files are not mounted.
-for _public_path in ('View', 'View Model', 'Assets', 'API', 'Models', 'Helper', 'temp', 'data'):
+for _public_path in ('View', 'View Model', 'Assets', 'API', 'Models', 'temp'):
     _directory = WEB_ROOT / _public_path
     if _directory.exists():
         app.mount(
