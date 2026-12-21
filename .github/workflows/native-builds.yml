@@ -9,6 +9,7 @@ on:
       - 'web/**'
       - 'android/**'
       - 'ios/**'
+      - 'tests/**'
       - '.github/workflows/native-builds.yml'
   pull_request:
     paths:
