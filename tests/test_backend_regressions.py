@@ -22,6 +22,7 @@ sys.path.insert(0, str(WEB_DIR))
 sys.path.insert(0, str(BACKEND_DIR))
 
 import main  # noqa: E402
+import database  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 
@@ -44,6 +45,20 @@ class PharmaFlowDateRegressionTests(unittest.TestCase):
                 ),
             )
             return cursor.lastrowid
+
+    def test_relative_sqlite_url_resolves_inside_backend_directory(self):
+        target = database.BASE_DIR / 'relative-url-regression.db'
+        if target.exists():
+            target.unlink()
+        with patch.object(database, 'DATABASE_URL', 'sqlite:///./relative-url-regression.db'):
+            connection = database._sqlite_connection()
+            try:
+                actual = connection.execute('PRAGMA database_list').fetchone()[2]
+                self.assertEqual(Path(actual), target)
+            finally:
+                connection.close()
+                if target.exists():
+                    target.unlink()
 
     def test_as_date_accepts_sqlite_and_mysql_date_values(self):
         expected = date(2026, 12, 21)
