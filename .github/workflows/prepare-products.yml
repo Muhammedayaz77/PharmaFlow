@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   prepare:
-    if: ${{ hashFiles('OLD_HindPharmaDataFile') != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.added, 'OLD_HindPharmaDataFile') || contains(github.event.head_commit.modified, 'OLD_HindPharmaDataFile') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
