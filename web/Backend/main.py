@@ -139,7 +139,9 @@ def _audit(db, principal, action, entity_type=None, entity_id=None, details=None
 @app.get('/api/health')
 def health():
     from database import database_engine
-    return {'status': 'ok', 'product': 'PharmaFlow', 'brand': 'Hind Tech Group', 'database': database_engine(), 'version': '2.3.0'}
+    with get_connection() as db:
+        db.execute('SELECT 1').fetchone()
+    return {'status': 'ok', 'product': 'PharmaFlow', 'brand': 'Hind Tech Group', 'database': database_engine(), 'database_status': 'connected', 'version': '2.3.0'}
 
 
 @app.post('/api/login')
