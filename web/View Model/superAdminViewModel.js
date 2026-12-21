@@ -44,9 +44,13 @@ $('createAdminForm').addEventListener('submit',async e=>{
 $('paymentButton').onclick=async()=>{
  if(!pendingApplication)return;
  try{
-   const transactionId=prompt('Enter payment transaction/reference ID:');
+   const transactionId=prompt('Enter the verified payment transaction/reference ID:');
    if(!transactionId||!transactionId.trim())return;
-   const result=await api('/super-admin/shop-applications/'+pendingApplication.application_id+'/payment',{method:'POST',body:JSON.stringify({transaction_id:transactionId.trim(),payment_method:'manual',amount:0})});
+   const amountValue=prompt('Enter the amount actually received (INR):');
+   if(amountValue===null)return;
+   const amount=Number(amountValue);
+   if(!Number.isFinite(amount)||amount<=0){message('Enter a valid payment amount greater than zero.');return;}
+   const result=await api('/super-admin/shop-applications/'+pendingApplication.application_id+'/payment',{method:'POST',body:JSON.stringify({transaction_id:transactionId.trim(),payment_method:'manual',amount})});
    pendingApplication=null;$('paymentStep').hidden=true;
    message('Payment confirmed. Business Admin generated: '+result.username+' / '+result.initial_password,true);await load();
  }catch(err){message(err.message)}
