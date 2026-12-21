@@ -60,8 +60,12 @@ def _mysql_connection():
 def _sqlite_connection():
     parsed = urlparse(DATABASE_URL)
     raw_path = parsed.path or str(DEFAULT_SQLITE_PATH)
-    if raw_path.startswith("/") and parsed.netloc:
+    if parsed.netloc:
         raw_path = f"/{parsed.netloc}{raw_path}"
+    elif raw_path.startswith("//"):
+        raw_path = raw_path[1:]  # Four-slash SQLite URLs represent absolute paths.
+    elif raw_path.startswith("/"):
+        raw_path = raw_path.lstrip("/")  # Three-slash SQLite URLs represent relative paths.
     path = Path(raw_path)
     if not path.is_absolute():
         path = BASE_DIR / path
