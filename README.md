@@ -49,7 +49,7 @@ web/
 
 Use these values when creating the fresh application:
 
-- Application root: `~/pharmaflow/PharmaFlow/web/Backend`
+- Application root: `<your-cPanel-repository-directory>/web/Backend`
 - Startup file: `passenger_wsgi.py`
 - Application entry point: `application`
 - Python version: use the Python version supported by the hosting account
