@@ -1,7 +1,8 @@
-// Use the same-origin API by default in deployed builds.
-// A local override can be supplied from the browser query string for development.
-const localApi = new URLSearchParams(location.search).get('api');
-export const API_BASE_URL = localApi || (location.hostname === '127.0.0.1' || location.hostname === 'localhost'
+// API overrides are development-only. Never allow a production URL to redirect bearer tokens.
+const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+const localApi = isLocalHost ? new URLSearchParams(location.search).get('api') : null;
+
+export const API_BASE_URL = localApi || (isLocalHost
   ? 'http://127.0.0.1:8000/api'
   : `${location.origin}/api`);
 export const USE_LOCAL_API = false;
