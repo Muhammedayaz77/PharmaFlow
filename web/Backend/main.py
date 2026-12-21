@@ -106,12 +106,23 @@ def _admin_id(principal) -> int:
     return int(value)
 
 
+def _as_date(value) -> date:
+    """Normalize SQLite text and MySQL DATE/DATETIME values to date."""
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        return date.fromisoformat(value[:10])
+    raise ValueError('Invalid subscription date value')
+
+
 def _check_subscription(admin_id: int):
     with get_connection() as db:
         admin = db.execute('SELECT is_active, subscription_expiry FROM admins WHERE id=?', (admin_id,)).fetchone()
     if not admin or not admin['is_active']:
         raise HTTPException(403, 'This admin account is inactive')
-    if date.fromisoformat(admin['subscription_expiry']) < date.today():
+    if _as_date(admin['subscription_expiry']) < date.today():
         raise HTTPException(403, 'Subscription expired. Please renew the subscription.')
 
 
@@ -128,7 +139,7 @@ def _audit(db, principal, action, entity_type=None, entity_id=None, details=None
 @app.get('/api/health')
 def health():
     from database import database_engine
-    return {'status': 'ok', 'product': 'PharmaFlow', 'brand': 'Hind HealthCare', 'database': database_engine(), 'version': '2.3.0'}
+    return {'status': 'ok', 'product': 'PharmaFlow', 'brand': 'Hind Tech Group', 'database': database_engine(), 'version': '2.3.0'}
 
 
 @app.post('/api/login')
@@ -142,7 +153,7 @@ def login(item: LoginInput):
                     'token': create_token(super_admin['id'], super_admin['username'], 'super_admin')}
 
         admin = db.execute('SELECT * FROM admins WHERE lower(username)=lower(?)', (username,)).fetchone()
-        if admin and admin['is_active'] and date.fromisoformat(admin['subscription_expiry']) >= date.today() and verify_password(item.password, admin['password_hash']):
+        if admin and admin['is_active'] and _as_date(admin['subscription_expiry']) >= date.today() and verify_password(item.password, admin['password_hash']):
             return {'id': admin['id'], 'username': admin['username'], 'role': 'admin', 'admin_id': admin['id'],
                     'business_name': admin['business_name'], 'subscription_expiry': admin['subscription_expiry'],
                     'token': create_token(admin['id'], admin['username'], 'admin', admin['id'])}
@@ -169,7 +180,7 @@ def subscription_warning(principal=Depends(_principal)):
     admin_id = _admin_id(principal)
     with get_connection() as db:
         row = db.execute('SELECT subscription_expiry FROM admins WHERE id=?', (admin_id,)).fetchone()
-    expiry = date.fromisoformat(row['subscription_expiry'])
+    expiry = _as_date(row['subscription_expiry'])
     days = (expiry - date.today()).days
     return {'show': 0 <= days <= 30, 'days_remaining': days, 'expiry': expiry.isoformat()}
 
