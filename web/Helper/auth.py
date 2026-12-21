@@ -15,8 +15,8 @@ def _secret() -> bytes:
         if environment == 'production':
             raise RuntimeError('PHARMAFLOW_AUTH_SECRET must be configured in production.')
         secret = 'local-development-only-change-before-production'
-    if environment == 'production' and secret in {'change-this-secret-before-production', 'local-development-only-change-before-production'}:
-        raise RuntimeError('A strong PHARMAFLOW_AUTH_SECRET is required in production.')
+    if environment == 'production' and (secret in {'change-this-secret-before-production', 'local-development-only-change-before-production'} or len(secret) < 32):
+        raise RuntimeError('PHARMAFLOW_AUTH_SECRET must be a unique secret of at least 32 characters in production.')
     return secret.encode('utf-8')
 
 
