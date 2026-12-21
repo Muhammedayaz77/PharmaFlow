@@ -1,4 +1,4 @@
-"""Hind Pharma database layer.
+"""PharmaFlow database layer.
 
 Local development: SQLite.
 Production/hosting: MySQL.
@@ -332,7 +332,11 @@ def initialize_database():
             _migrate_legacy_users_sqlite(connection)
             _create_schema(connection)
             _migrate_existing_data_sqlite(connection)
-        seed_demo_data = os.getenv("HIND_PHARMA_SEED_DEMO_DATA", "false").strip().lower() in {"1", "true", "yes", "on"}
+        seed_setting = os.getenv("PHARMAFLOW_SEED_DEMO_DATA", os.getenv("HIND_PHARMA_SEED_DEMO_DATA", "false"))
+        seed_demo_data = seed_setting.strip().lower() in {"1", "true", "yes", "on"}
+        environment = (os.getenv("PHARMAFLOW_ENV") or os.getenv("HIND_PHARMA_ENV") or "development").strip().lower()
+        if environment == "production" and seed_demo_data:
+            raise RuntimeError("Demo account seeding is disabled in production. Set PHARMAFLOW_SEED_DEMO_DATA=false.")
         if seed_demo_data:
             _seed_accounts(connection)
             _seed_tenants(connection)
