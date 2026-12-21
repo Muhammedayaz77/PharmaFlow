@@ -1,4 +1,4 @@
-name: Deploy Hind Pharma Web
+name: Deploy PharmaFlow Web
 
 on:
   push:
