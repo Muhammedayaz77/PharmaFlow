@@ -88,12 +88,16 @@ class DatabaseConnection:
 
     def execute(self, sql, params=()):
         if self.engine == "mysql":
-            return self.raw.cursor().execute(_mysql_sql(sql), params)
+            cursor = self.raw.cursor()
+            cursor.execute(_mysql_sql(sql), params)
+            return cursor
         return self.raw.execute(sql, params)
 
     def executemany(self, sql, params):
         if self.engine == "mysql":
-            return self.raw.cursor().executemany(_mysql_sql(sql), params)
+            cursor = self.raw.cursor()
+            cursor.executemany(_mysql_sql(sql), params)
+            return cursor
         return self.raw.executemany(sql, params)
 
     def executescript(self, script):
