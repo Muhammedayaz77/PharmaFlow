@@ -1,4 +1,4 @@
-name: Prepare Hind Pharma Data
+name: Prepare PharmaFlow Product Data
 
 on:
   push:
@@ -28,5 +28,5 @@ jobs:
           git add web/data/products.json web/data/companies.json web/data/suppliers.json web/data/inventory.json web/data/purchases.json
           git add android/data/products.json android/data/companies.json android/data/suppliers.json android/data/inventory.json android/data/purchases.json
           git add ios/data/products.json ios/data/companies.json ios/data/suppliers.json ios/data/inventory.json ios/data/purchases.json
-          git diff --cached --quiet || git commit -m "Generate Hind Pharma JSON data tables"
+          git diff --cached --quiet || git commit -m "Generate PharmaFlow product data tables"
           git push
