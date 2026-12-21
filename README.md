@@ -75,9 +75,12 @@ DATABASE_URL=mysql+pymysql://<user>:<password>@<mysql-host>:3306/<database>
 PHARMAFLOW_ENV=production
 PHARMAFLOW_SEED_DEMO_DATA=false
 PHARMAFLOW_AUTH_SECRET=<long-random-secret>
+PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_USERNAME=<first-super-admin-username>
+PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_PASSWORD=<unique-password-at-least-16-characters>
+PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_NAME=<display-name>
 ```
 
-Never commit the production MySQL password or auth secret.
+On the first production startup, these bootstrap values create the first HTG Super Admin only when the table is empty. Remove the bootstrap password from cPanel after the first successful startup. Never commit production database credentials, bootstrap passwords, or auth secrets.
 
 ## Health check
 
