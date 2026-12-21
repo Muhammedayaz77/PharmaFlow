@@ -1,4 +1,4 @@
-# Hind Pharma Web
+# PharmaFlow Web
 
 The complete web application lives under this directory. Its source is independent from the native Android and iOS applications.
 
@@ -15,7 +15,7 @@ GitHub Pages will publish this directory as the site root so the existing public
 
 ## Website UI rules
 
-- Public web pages use the HindTechGroup-style emerald/teal visual system with persistent light/dark theme support.
+- Public web pages use the Hind Tech Group-style emerald/teal visual system with persistent light/dark theme support.
 - Shared theme assets live in `Assets/theme.css` and `Assets/theme.js`.
 - Legal page content is stored in `Assets/privacy-policy.txt` and `Assets/terms-and-conditions.txt`; HTML pages load these files at runtime so legal copy can be changed without editing page layout code.
 - Keep responsive/mobile compatibility and performance as first-class requirements.
