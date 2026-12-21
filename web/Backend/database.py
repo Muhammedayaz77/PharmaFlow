@@ -329,6 +329,25 @@ def _migrate_existing_data_sqlite(connection):
     )
 
 
+def _bootstrap_production_super_admin(connection):
+    """Create the first HTG Super Admin from one-time cPanel environment values."""
+    existing = connection.execute("SELECT 1 FROM super_admins LIMIT 1").fetchone()
+    if existing:
+        return
+    username = os.getenv("PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_USERNAME", "").strip()
+    password = os.getenv("PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_PASSWORD", "")
+    name = os.getenv("PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_NAME", "").strip() or username
+    if not username or len(password) < 16:
+        raise RuntimeError(
+            "First production startup requires PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_USERNAME "
+            "and a PHARMAFLOW_BOOTSTRAP_SUPER_ADMIN_PASSWORD of at least 16 characters."
+        )
+    connection.execute(
+        "INSERT INTO super_admins(username,password_hash,name) VALUES(?,?,?)",
+        (username, hash_password(password), name),
+    )
+
+
 def initialize_database():
     environment = (os.getenv("PHARMAFLOW_ENV") or os.getenv("HIND_PHARMA_ENV") or "development").strip().lower()
     if environment == "production" and DB_ENGINE != "mysql":
@@ -348,6 +367,8 @@ def initialize_database():
             _seed_accounts(connection)
             _seed_tenants(connection)
             _seed_hind_pharma_users(connection)
+        if environment == "production":
+            _bootstrap_production_super_admin(connection)
         _ensure_mysql_indexes(connection)
 
 
