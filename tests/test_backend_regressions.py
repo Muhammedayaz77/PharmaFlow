@@ -97,6 +97,9 @@ class PharmaFlowDateRegressionTests(unittest.TestCase):
     def test_production_requires_strong_auth_secret(self):
         from Helper import auth
         with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "must be configured"):
+                auth._secret()
+        with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production", "PHARMAFLOW_AUTH_SECRET": "too-short"}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "at least 32 characters"):
                 auth._secret()
         with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production", "PHARMAFLOW_AUTH_SECRET": "a" * 40}, clear=True):
