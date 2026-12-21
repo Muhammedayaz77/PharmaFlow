@@ -40,6 +40,7 @@ def register(app):
         if not username or not business: raise HTTPException(400,'Admin username and shop name are required')
         with get_connection() as db:
             if db.execute('SELECT 1 FROM admins WHERE lower(username)=lower(?)',(username,)).fetchone(): raise HTTPException(409,'Admin username already exists')
+            if db.execute("SELECT 1 FROM superAdminApplications WHERE lower(admin_username)=lower(?) AND application_status='pending_payment'",(username,)).fetchone(): raise HTTPException(409,'An application with this admin username is already pending.')
             slug=business.lower()
             import re
             slug=re.sub(r'[^a-z0-9]+','-',slug).strip('-') or 'shop'
