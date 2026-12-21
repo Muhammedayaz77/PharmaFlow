@@ -37,8 +37,8 @@ web/
 │   ├── main.py
 │   ├── database.py
 │   ├── passenger_wsgi.py
-│   ├── requirements.txt
-│   └── Helper/
+│   └── requirements.txt
+├── Helper/                 # Shared Python authentication/password helpers
 ├── View/
 ├── View Model/
 ├── Assets/
