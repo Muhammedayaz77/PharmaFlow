@@ -108,6 +108,7 @@ class PharmaFlowDateRegressionTests(unittest.TestCase):
         result = main.health()
         self.assertEqual(result["product"], "PharmaFlow")
         self.assertEqual(result["brand"], "Hind Tech Group")
+        self.assertEqual(result["database_status"], "connected")
 
     def test_production_refuses_sqlite_database(self):
         with patch.dict(os.environ, {"PHARMAFLOW_ENV": "production", "PHARMAFLOW_SEED_DEMO_DATA": "false"}):
