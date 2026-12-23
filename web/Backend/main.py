@@ -561,6 +561,18 @@ except ImportError:
 
 register_tenant_routes(app)
 
+
+@app.middleware('http')
+async def normalize_view_model_static_path(request, call_next):
+    # Older HTML pages reference "../View Model/...". Normalize that URL
+    # to the URL-safe static mount so LiteSpeed/Passenger can serve the assets.
+    path = request.scope.get('path', '')
+    legacy_prefix = '/View Model/'
+    if path.startswith(legacy_prefix):
+        request.scope['path'] = '/ViewModel/' + path[len(legacy_prefix):]
+    return await call_next(request)
+
+
 # Public tenant routes use the same shared frontend entry point.
 # Tenant identity is validated by the API; the URL slug is only routing context.
 FRONTEND_INDEX = WEB_ROOT / 'View' / 'index.html'
@@ -584,6 +596,13 @@ for _public_path in ('View', 'View Model', 'Assets', 'API', 'Models', 'temp'):
             StaticFiles(directory=_directory),
             name=f'frontend_{_public_path.lower().replace(" ", "_")}',
         )
+
+        if _public_path == 'View Model':
+            app.mount(
+                '/ViewModel',
+                StaticFiles(directory=_directory),
+                name='frontend_view_model',
+            )
 
 if __name__ == '__main__':
     import uvicorn
