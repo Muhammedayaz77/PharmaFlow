@@ -1,8 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop</title><link rel="stylesheet" href="/HindPharma/View%20Model/home.css?v=20260901-5"></head>
-<body><header><div class="wrap nav"><div class="brandBlock"><img id="brandLogo" class="brandLogo" src="/HindPharma/Assets/Images/hind-pharma-default.svg" alt="Shop logo"><div id="brandName" class="brand">SHOP</div></div><div class="navActions"><a id="homeLogin" href="/HindPharma/View/login.html">LOGIN</a></div></div></header>
-<main class="wrap"><section class="hero"><div class="heroImage"><img id="heroLogo" src="/HindPharma/Assets/Images/hind-pharma-default.svg" alt="Shop logo"></div><div class="heroContent"><div class="eyebrow">WHOLESALE PHARMACEUTICAL SUPPLIER</div><h1 id="heroName">SHOP</h1><div id="heroSubtitle" class="sub">Pharmaceutical Distributor</div><p id="heroAddress">Welcome to our shop.</p><div class="actions"><a id="homeProductButton" class="btn primary" href="/HindPharma/View/login.html">LOGIN</a><a id="callShop" class="btn secondary" href="#">CALL SHOP</a></div></div></section>
-<section id="roleActions" class="card roleActionsCard" hidden><div class="eyebrow" id="roleEyebrow">SHOP WORKSPACE</div><h2 id="roleTitle">Welcome</h2><p id="roleText">Choose what you want to do.</p><div id="roleButtons" class="actions"></div></section>
-<section class="card qrCard"><div class="eyebrow">UPI PAYMENT</div><h2 id="paymentTitle">Pay Shop</h2><p class="qrText">Scan this QR code with any supported UPI app to make a payment.</p><div class="qrWrap"><div id="hindPharmaQr"></div></div><p class="upiText"><strong>UPI:</strong> <span id="upiDisplay">—</span></p><button class="btn primary qrDownload" id="downloadQr" type="button">DOWNLOAD PAYMENT QR PDF</button></section>
-<section class="card businessCard"><div class="businessCopy"><div class="eyebrow" id="businessEyebrow">SHOP</div><h2>Our Business</h2><p id="businessAddress">—</p></div><div class="businessImages"><a id="businessPhone" class="infoImageCard infoLink" href="#"><img src="/HindPharma/Assets/Images/phone-default.svg" alt="Shop phone"></a><a id="businessEmail" class="infoImageCard infoLink" href="#"><img src="/HindPharma/Assets/Images/email-default.svg" alt="Shop email"></a></div></section></main><footer id="footer" class="wrap footer">SHOP</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script type="module" src="/HindPharma/View%20Model/homeViewModel.js?v=20260901-6"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | PharmaFlow</title>
+<link rel="stylesheet" href="Assets/home.css?v=20261223-1">
+<style>
+.errorPage{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+.errorPanel{width:min(560px,100%);padding:36px 24px;background:#fff;border:1px solid var(--line);border-radius:22px}
+.errorCode{font-size:clamp(54px,15vw,88px);font-weight:900;line-height:1;color:var(--brand)}
+.errorPanel h1{font-size:clamp(24px,6vw,34px);margin:12px 0}
+.errorPanel p{color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<main class="errorPage"><section class="errorPanel">
+<div class="errorCode">404</div><h1>Page not found</h1>
+<p>The page you are looking for may have moved or the address may be incorrect.</p>
+<a class="btn primary" href="View/index.html">OPEN PHARMAFLOW HOME</a>
+</section></main>
+</body>
+</html>
