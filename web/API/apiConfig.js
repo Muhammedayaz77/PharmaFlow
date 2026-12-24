@@ -1,8 +1,36 @@
-// API overrides are development-only. Never allow a production URL to redirect bearer tokens.
-const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-const localApi = isLocalHost ? new URLSearchParams(location.search).get('api') : null;
+/**
+ * Central environment configuration for PharmaFlow frontend.
+ *
+ * LOCAL:    Local frontend -> local FastAPI.
+ * GITHUB:   GitHub Pages frontend -> production FastAPI API.
+ * PRODUCTION: cPanel frontend -> same-origin FastAPI API.
+ *
+ * Never put credentials or secrets in this file.
+ */
+const hostname = window.location.hostname;
 
-export const API_BASE_URL = localApi || (isLocalHost
-  ? 'http://127.0.0.1:8000/api'
-  : `${location.origin}/api`);
-export const USE_LOCAL_API = false;
+const isLocalEnvironment =
+  hostname === 'localhost' ||
+  hostname === '127.0.0.1';
+
+const isGitHubEnvironment =
+  hostname === 'github.io' ||
+  hostname.endsWith('.github.io');
+
+export const APP_ENV = isLocalEnvironment
+  ? 'local'
+  : isGitHubEnvironment
+    ? 'github'
+    : 'production';
+
+const localApiOverride = isLocalEnvironment
+  ? new URLSearchParams(window.location.search).get('api')
+  : null;
+
+const API_URLS = {
+  local: 'http://127.0.0.1:8000/api',
+  github: 'https://pharmaflow.hindtechgroup.co.in/api',
+  production: '/api'
+};
+
+export const API_BASE_URL = localApiOverride || API_URLS[APP_ENV];
