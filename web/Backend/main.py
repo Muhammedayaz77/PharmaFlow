@@ -1,6 +1,10 @@
 from datetime import date, datetime
 from typing import Optional
 from pathlib import Path
+import logging
+import os
+import time
+from logging.handlers import RotatingFileHandler
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
@@ -23,8 +27,61 @@ except ModuleNotFoundError:
 initialize_database()
 app = FastAPI(title='PharmaFlow API', version='2.3.0')
 WEB_ROOT = Path(__file__).resolve().parents[1]
+
+# Runtime logs are kept outside the publicly mounted frontend directories.
+# Override PHARMAFLOW_LOG_DIR in cPanel if the application directory is read-only.
+LOG_DIR = Path(os.getenv('PHARMAFLOW_LOG_DIR', str(Path(__file__).resolve().parent / 'logs')))
+LOG_FILE = LOG_DIR / 'pharmaflow.log'
+logger = logging.getLogger('pharmaflow')
+logger.setLevel(logging.INFO)
+logger.propagate = False
+if not logger.handlers:
+    formatter = logging.Formatter(
+        '%(asctime)s | %(levelname)s | %(name)s | %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
+    )
+    try:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        file_handler = RotatingFileHandler(
+            LOG_FILE, maxBytes=5 * 1024 * 1024, backupCount=5, encoding='utf-8'
+        )
+        file_handler.setFormatter(formatter)
+        logger.addHandler(file_handler)
+    except OSError:
+        # Never prevent the API from starting if the host denies file writes.
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(formatter)
+        logger.addHandler(console_handler)
+        logger.exception('Could not initialize file logging at %s', LOG_FILE)
+
+logger.info('PharmaFlow API module loaded')
+
 FRONTEND_INDEX = WEB_ROOT / 'View' / 'index.html'
 app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=False, allow_methods=['*'], allow_headers=['*'])
+
+@app.middleware('http')
+async def request_logging_middleware(request, call_next):
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        message = '%s %s -> %s (%.1f ms)'
+        values = (request.method, request.url.path, response.status_code, elapsed_ms)
+        if response.status_code >= 500:
+            logger.error(message, *values)
+        elif response.status_code >= 400:
+            logger.warning(message, *values)
+        else:
+            logger.info(message, *values)
+        return response
+    except Exception:
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        logger.exception(
+            'Unhandled request error: %s %s (%.1f ms)',
+            request.method, request.url.path, elapsed_ms,
+        )
+        raise
+
 
 ROLES = {'super_admin', 'admin', 'manager', 'employee'}
 CALL_COOLDOWN_SECONDS = 10
