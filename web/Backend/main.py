@@ -573,6 +573,14 @@ async def normalize_view_model_static_path(request, call_next):
     return await call_next(request)
 
 
+# Keep legacy root-level login links working. Older cached homepage HTML uses /login.html.
+LOGIN_PAGE = WEB_ROOT / 'View' / 'login.html'
+if LOGIN_PAGE.exists():
+    @app.get('/login.html', include_in_schema=False)
+    def legacy_login_page():
+        return FileResponse(LOGIN_PAGE)
+
+
 # Public tenant routes use the same shared frontend entry point.
 # Tenant identity is validated by the API; the URL slug is only routing context.
 FRONTEND_INDEX = WEB_ROOT / 'View' / 'index.html'
